@@ -8,7 +8,11 @@ class HistoryCreate(BaseModel):
     image_url: str                 
     prediction: str                
     confidence: float              
-    created_at: datetime = Field(default_factory=datetime.utcnow)   
+    created_at: datetime = Field(default_factory=datetime.utcnow)  
+    disease: Optional[str] = None
+    description: Optional[str] = None 
+    plant: Optional[str] = None
+    treatment: Optional[str] = None
 
 
 # Schema for reading a history record (what API returns)

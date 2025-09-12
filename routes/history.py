@@ -6,7 +6,6 @@ import datetime
 
 router = APIRouter(prefix="/history", tags=["History"])
 
-
 @router.post("/", response_model=HistoryResponse)
 async def add_history(item: HistoryCreate):
     doc = item.dict()
