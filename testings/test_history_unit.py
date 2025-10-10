@@ -130,3 +130,29 @@ async def test_multiple_users_separate_histories(fake_db):
     rec2 = await routes_history.get_user_history("user2")
     assert rec1[0].user_id == "user1"
     assert rec2[0].user_id == "user2"
+
+@pytest.mark.asyncio
+async def test_large_number_of_records_sorting(fake_db):
+    """Test sorting when many records exist"""
+    base_time = datetime.utcnow()
+    for i in range(50):
+        item = HistoryCreate(user_id="bulk_user", image_url=f"url_{i}", prediction=f"p{i}", confidence=0.5+i*0.01,
+                             created_at=base_time + timedelta(minutes=i))
+        await routes_history.add_history(item)
+    records = await routes_history.get_user_history("bulk_user")
+    assert len(records) == 50
+    assert records[0].image_url == "url_49"
+    assert records[-1].image_url == "url_0"
+
+@pytest.mark.asyncio
+async def test_invalid_confidence_raises_error():
+    """Test that invalid confidence values raise Pydantic error"""
+    payload = {
+        "user_id": "bad_conf",
+        "image_url": "url",
+        "prediction": "p",
+        "confidence": 1.5  # invalid
+    }
+    import pytest
+    with pytest.raises(ValueError):
+        HistoryCreate(**payload)
