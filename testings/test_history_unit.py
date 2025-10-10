@@ -105,3 +105,28 @@ async def test_add_history_missing_optional_fields(fake_db):
     assert result.plant is None
     assert result.description is None
     assert result.treatment is None
+
+@pytest.mark.asyncio
+async def test_multiple_records_sorting(fake_db):
+    """Test that get_user_history returns records sorted by created_at descending"""
+    record1 = HistoryCreate(user_id="sort_user", image_url="img1", prediction="p1", confidence=0.7,
+                            created_at=datetime(2025,1,1))
+    record2 = HistoryCreate(user_id="sort_user", image_url="img2", prediction="p2", confidence=0.9,
+                            created_at=datetime(2025,1,2))
+    await routes_history.add_history(record1)
+    await routes_history.add_history(record2)
+    records = await routes_history.get_user_history("sort_user")
+    assert records[0].image_url == "img2"
+    assert records[1].image_url == "img1"
+
+@pytest.mark.asyncio
+async def test_multiple_users_separate_histories(fake_db):
+    """Test that different users have separate histories"""
+    user1 = HistoryCreate(user_id="user1", image_url="img1", prediction="p1", confidence=0.5)
+    user2 = HistoryCreate(user_id="user2", image_url="img2", prediction="p2", confidence=0.9)
+    await routes_history.add_history(user1)
+    await routes_history.add_history(user2)
+    rec1 = await routes_history.get_user_history("user1")
+    rec2 = await routes_history.get_user_history("user2")
+    assert rec1[0].user_id == "user1"
+    assert rec2[0].user_id == "user2"
